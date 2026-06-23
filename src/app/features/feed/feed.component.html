@@ -1,0 +1,122 @@
+<section class="feed">
+  <header class="feed-head">
+    <h1>Your feed</h1>
+    <button
+      type="button"
+      class="btn-refresh"
+      (click)="refresh()"
+      [disabled]="refreshing() || !canQuery()"
+      [attr.title]="!canQuery() ? 'Select at least one source and one topic' : null"
+    >
+      {{ refreshing() ? 'Refreshing…' : 'Refresh' }}
+    </button>
+  </header>
+
+  @if (refreshMessage()) {
+    <p class="notice" role="status">{{ refreshMessage() }}</p>
+  }
+
+  <form class="filters" (submit)="$event.preventDefault()">
+    <div class="filter">
+      <app-multi-select
+        label="Sources"
+        [options]="sourceOptions()"
+        [selected]="selectedSources()"
+        (selectedChange)="onSourcesChange($event)"
+      />
+    </div>
+
+    <div class="filter">
+      <app-multi-select
+        label="Topics"
+        [options]="topicOptions()"
+        [selected]="selectedTopics()"
+        (selectedChange)="onTopicsChange($event)"
+      />
+    </div>
+
+    <div class="filter">
+      <label for="filter-status">Status</label>
+      <select
+        id="filter-status"
+        [ngModel]="statusFilter()"
+        (ngModelChange)="statusFilter.set($event); onFilterChange()"
+        name="status"
+      >
+        <option value="all">All</option>
+        <option value="unread">Unread</option>
+        <option value="read">Read</option>
+        <option value="saved">Saved</option>
+        <option value="hidden">Hidden</option>
+      </select>
+    </div>
+
+    <div class="filter">
+      <label for="filter-from">From</label>
+      <input
+        id="filter-from"
+        type="date"
+        [ngModel]="fromFilter()"
+        (ngModelChange)="fromFilter.set($event); onFilterChange()"
+        name="from"
+      />
+    </div>
+
+    <div class="filter">
+      <label for="filter-to">To</label>
+      <input
+        id="filter-to"
+        type="date"
+        [ngModel]="toFilter()"
+        (ngModelChange)="toFilter.set($event); onFilterChange()"
+        name="to"
+      />
+    </div>
+  </form>
+
+  @if (error()) {
+    <p class="feed-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="feed-loading" role="status">Loading articles…</p>
+  } @else if (!canQuery()) {
+    <div class="empty">
+      <p>Select at least one source and one topic to see your feed.</p>
+      <p class="empty-hint">
+        Use the Sources and Topics filters above. Add sources or topics if the
+        lists are empty.
+      </p>
+    </div>
+  } @else if (articles().length === 0) {
+    <div class="empty">
+      <p>No articles match your filters yet.</p>
+      <p class="empty-hint">
+        Try widening your sources or topics, adjusting the date range, or hitting
+        Refresh.
+      </p>
+    </div>
+  } @else {
+    <div class="article-list">
+      @for (article of articles(); track article.id) {
+        <app-article-card
+          [article]="article"
+          (action)="onArticleAction(article, $event)"
+        />
+      }
+    </div>
+
+    <nav class="pagination" aria-label="Feed pagination">
+      <button type="button" (click)="goToPage(page() - 1)" [disabled]="!hasPrev()">
+        Previous
+      </button>
+      <span class="page-info">
+        {{ rangeStart() }}–{{ rangeEnd() }} of {{ total() }}
+        (page {{ page() }} of {{ totalPages() }})
+      </span>
+      <button type="button" (click)="goToPage(page() + 1)" [disabled]="!hasNext()">
+        Next
+      </button>
+    </nav>
+  }
+</section>

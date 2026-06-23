@@ -1,0 +1,71 @@
+<section class="topics">
+  <h1>Topics</h1>
+  <p class="lead">Keywords used to rank and filter your feed.</p>
+
+  <form class="add-form" [formGroup]="addForm" (ngSubmit)="addTopic()" novalidate>
+    <div class="add-row">
+      <label class="sr-only" for="topic-keyword">Keyword</label>
+      <input
+        id="topic-keyword"
+        type="text"
+        formControlName="keyword"
+        placeholder="e.g. artificial intelligence"
+        [attr.aria-invalid]="addForm.controls.keyword.touched && addForm.controls.keyword.invalid"
+      />
+      <button type="submit" class="btn-primary" [disabled]="adding()">
+        {{ adding() ? 'Adding…' : 'Add keyword' }}
+      </button>
+    </div>
+    @if (addForm.controls.keyword.touched && addForm.controls.keyword.invalid) {
+      <p class="field-error">Enter a keyword (max 100 characters).</p>
+    }
+    @if (addError()) {
+      <p class="form-error" role="alert">{{ addError() }}</p>
+    }
+  </form>
+
+  @if (listError()) {
+    <p class="form-error" role="alert">{{ listError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" role="status">Loading topics…</p>
+  } @else if (topics().length === 0) {
+    <p class="muted">No keywords yet. Add one above to start ranking your feed.</p>
+  } @else {
+    <ul class="chip-list" aria-label="Keywords">
+      @for (topic of topics(); track topic.id) {
+        <li class="chip">
+          <span class="chip-label">{{ topic.keyword }}</span>
+          <button
+            type="button"
+            class="chip-remove"
+            [disabled]="isBusy(topic.id)"
+            [attr.aria-label]="'Remove keyword ' + topic.keyword"
+            (click)="removeTopic(topic)"
+          >
+            ×
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="preference">
+    <label class="pref-toggle">
+      <input
+        type="checkbox"
+        [checked]="hideUnmatched()"
+        [disabled]="prefSaving()"
+        (change)="onHideUnmatchedChange($any($event.target).checked)"
+      />
+      <span>Hide articles that don't match any keyword</span>
+    </label>
+    @if (prefSaving()) {
+      <span class="pref-status" role="status">Saving…</span>
+    }
+    @if (prefError()) {
+      <p class="form-error" role="alert">{{ prefError() }}</p>
+    }
+  </div>
+</section>

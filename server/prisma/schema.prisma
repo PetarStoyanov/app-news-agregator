@@ -1,0 +1,72 @@
+// Prisma schema for the Personalized News Aggregator backend.
+// SQLite datasource; all article/source/topic data is denormalized per user
+// so every query can be scoped by userId (OWASP A01 — broken access control).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  hideUnmatched Boolean  @default(false) // feed preference: hide non-matching articles
+  createdAt     DateTime @default(now())
+
+  sources  Source[]
+  topics   Topic[]
+  articles Article[]
+}
+
+model Source {
+  id            String    @id @default(cuid())
+  userId        String
+  url           String
+  title         String
+  isActive      Boolean   @default(true)
+  lastFetchedAt DateTime?
+  lastError     String?
+  createdAt     DateTime  @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articles Article[]
+
+  @@unique([userId, url])
+}
+
+model Topic {
+  id      String @id @default(cuid())
+  userId  String
+  keyword String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, keyword])
+}
+
+model Article {
+  id          String    @id @default(cuid())
+  userId      String
+  sourceId    String
+  title       String
+  summary     String?
+  link        String
+  imageUrl    String?
+  publishedAt DateTime?
+  dedupKey    String // hash of normalized URL (fallback: normalized title)
+  isRead      Boolean   @default(false)
+  isSaved     Boolean   @default(false)
+  isHidden    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupKey]) // de-duplication guarantee per user
+  @@index([userId, publishedAt])
+}

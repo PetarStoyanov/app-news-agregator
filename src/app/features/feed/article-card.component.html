@@ -1,0 +1,78 @@
+<article class="card" [class.is-read]="article().isRead">
+  @if (article().imageUrl) {
+    <img class="thumb" [src]="article().imageUrl" alt="" loading="lazy" />
+  }
+
+  <div class="body">
+    <div class="meta">
+      <span class="source">{{ article().sourceTitle }}</span>
+      @if (publishedRelative()) {
+        <span class="dot" aria-hidden="true">·</span>
+        <time [attr.datetime]="article().publishedAt">{{ publishedRelative() }}</time>
+      }
+      <span
+        class="badge"
+        [class.badge-match]="article().relevanceScore > 0"
+        [class.badge-none]="article().relevanceScore === 0"
+      >
+        {{ relevanceLabel() }}
+      </span>
+    </div>
+
+    <h2 class="title">
+      <a [href]="article().link" target="_blank" rel="noopener noreferrer">
+        {{ article().title }}
+      </a>
+    </h2>
+
+    @if (summaryFragments().length > 0) {
+      <p class="summary">
+        @for (fragment of summaryFragments(); track $index) {
+          @if (fragment.matched) {
+            <mark>{{ fragment.text }}</mark>
+          } @else {
+            <span>{{ fragment.text }}</span>
+          }
+        }
+      </p>
+    }
+
+    @if (article().matchedKeywords.length > 0) {
+      <ul class="keywords" aria-label="Matched keywords">
+        @for (keyword of article().matchedKeywords; track keyword) {
+          <li class="keyword-chip">{{ keyword }}</li>
+        }
+      </ul>
+    }
+
+    <div class="actions">
+      <button
+        type="button"
+        class="action"
+        [class.active]="article().isRead"
+        [attr.aria-pressed]="article().isRead"
+        (click)="toggleRead()"
+      >
+        {{ article().isRead ? 'Read' : 'Mark read' }}
+      </button>
+      <button
+        type="button"
+        class="action"
+        [class.active]="article().isSaved"
+        [attr.aria-pressed]="article().isSaved"
+        (click)="toggleSaved()"
+      >
+        {{ article().isSaved ? 'Saved' : 'Save' }}
+      </button>
+      <button
+        type="button"
+        class="action"
+        [class.active]="article().isHidden"
+        [attr.aria-pressed]="article().isHidden"
+        (click)="toggleHidden()"
+      >
+        {{ article().isHidden ? 'Unhide' : 'Hide' }}
+      </button>
+    </div>
+  </div>
+</article>

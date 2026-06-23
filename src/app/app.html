@@ -1,0 +1,20 @@
+@if (isAuthenticated()) {
+  <header class="app-header">
+    <a class="brand" routerLink="/feed">News Aggregator</a>
+    <nav class="app-nav" aria-label="Primary">
+      <a routerLink="/feed" routerLinkActive="active">Feed</a>
+      <a routerLink="/sources" routerLinkActive="active">Sources</a>
+      <a routerLink="/topics" routerLinkActive="active">Topics</a>
+    </nav>
+    <div class="app-account">
+      @if (userEmail()) {
+        <span class="user-email">{{ userEmail() }}</span>
+      }
+      <button type="button" class="btn-logout" (click)="logout()">Log out</button>
+    </div>
+  </header>
+}
+
+<main class="app-main" [class.full-bleed]="!isAuthenticated()">
+  <router-outlet />
+</main>

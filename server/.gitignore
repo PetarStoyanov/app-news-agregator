@@ -1,0 +1,15 @@
+node_modules/
+dist/
+out-tsc/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# SQLite database files
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal

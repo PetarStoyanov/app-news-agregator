@@ -1,0 +1,40 @@
+<button
+  type="button"
+  class="ms-trigger"
+  [class.is-open]="open()"
+  (click)="toggleOpen()"
+  [attr.aria-expanded]="open()"
+  aria-haspopup="listbox"
+>
+  <span class="ms-label">{{ label() }}</span>
+  <span class="ms-summary">{{ summary() }}</span>
+  <span class="ms-caret" aria-hidden="true"></span>
+</button>
+
+@if (open()) {
+  <div class="ms-panel" role="listbox" [attr.aria-label]="label()" aria-multiselectable="true">
+    <div class="ms-tools">
+      <button type="button" class="ms-link" (click)="selectAll()">Select all</button>
+      <button type="button" class="ms-link" (click)="clear()">Clear</button>
+    </div>
+
+    @if (options().length === 0) {
+      <p class="ms-empty">No options yet.</p>
+    } @else {
+      <ul class="ms-options">
+        @for (option of options(); track option.value) {
+          <li>
+            <label class="ms-option">
+              <input
+                type="checkbox"
+                [checked]="isSelected(option.value)"
+                (change)="toggle(option.value)"
+              />
+              <span>{{ option.label }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+}

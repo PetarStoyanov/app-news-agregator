@@ -1,0 +1,84 @@
+<section class="sources">
+  <h1>Sources</h1>
+  <p class="lead">Add RSS or Atom feed URLs. New feeds are validated before saving.</p>
+
+  <form class="add-form" [formGroup]="addForm" (ngSubmit)="addSource()" novalidate>
+    <div class="add-row">
+      <label class="sr-only" for="source-url">Feed URL</label>
+      <input
+        id="source-url"
+        type="url"
+        formControlName="url"
+        placeholder="https://example.com/feed.xml"
+        [attr.aria-invalid]="addForm.controls.url.touched && addForm.controls.url.invalid"
+      />
+      <button type="submit" class="btn-primary" [disabled]="adding()">
+        {{ adding() ? 'Validating…' : 'Add feed' }}
+      </button>
+    </div>
+    @if (adding()) {
+      <p class="hint" role="status">Validating the feed — this can take a few seconds…</p>
+    }
+    @if (addForm.controls.url.touched && addForm.controls.url.invalid) {
+      <p class="field-error">Enter a feed URL.</p>
+    }
+    @if (addError()) {
+      <p class="form-error" role="alert">{{ addError() }}</p>
+    }
+  </form>
+
+  @if (listError()) {
+    <p class="form-error" role="alert">{{ listError() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="muted" role="status">Loading sources…</p>
+  } @else if (sources().length === 0) {
+    <p class="muted">No sources yet. Add your first feed above.</p>
+  } @else {
+    <ul class="source-list">
+      @for (source of sources(); track source.id) {
+        <li class="source-item" [class.inactive]="!source.isActive">
+          <div class="source-main">
+            <label class="sr-only" [attr.for]="'title-' + source.id">Source title</label>
+            <input
+              class="title-input"
+              [attr.id]="'title-' + source.id"
+              [value]="source.title"
+              [disabled]="isBusy(source.id)"
+              (blur)="saveTitle(source, title.value)"
+              (keydown.enter)="title.blur()"
+              #title
+            />
+            <a class="source-url" [href]="source.url" target="_blank" rel="noopener noreferrer">
+              {{ source.url }}
+            </a>
+            @if (source.lastError) {
+              <p class="source-error" role="alert">Last fetch error: {{ source.lastError }}</p>
+            }
+          </div>
+
+          <div class="source-controls">
+            <label class="toggle">
+              <input
+                type="checkbox"
+                [checked]="source.isActive"
+                [disabled]="isBusy(source.id)"
+                (change)="toggleActive(source)"
+              />
+              <span>{{ source.isActive ? 'Active' : 'Inactive' }}</span>
+            </label>
+            <button
+              type="button"
+              class="btn-danger"
+              [disabled]="isBusy(source.id)"
+              (click)="removeSource(source)"
+            >
+              Delete
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
